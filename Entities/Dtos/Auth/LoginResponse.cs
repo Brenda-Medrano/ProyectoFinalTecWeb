@@ -20,4 +20,13 @@
     { 
         public required string RefreshToken {  get; set; }
     }
+    public class ForgotPasswordDto
+    {
+        public required string Email { get; set; }
+    }
+    public class ResetPasswordDto
+    {
+        public required int Token { get; set; }
+        public required string NewPassword { get; set; }
+    }
 }

@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Identity.Data;
+using Microsoft.AspNetCore.Mvc;
 using ProyectoFinalTecWeb.Entities.Dtos.Auth;
 using ProyectoFinalTecWeb.Entities.Dtos.DriverDto;
 using ProyectoFinalTecWeb.Entities.Dtos.PassengerDto;
@@ -48,5 +49,30 @@ namespace ProyectoFinalTecWeb.Controllers
             if (!ok || response is null) return Unauthorized();
             return Ok(response);
         }
+
+        // POST /auth/forgot-password
+        [HttpPost("forgot-password")]
+        public Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordDto dto)
+        {
+            var token =  _service.ForgotPasswordAsync(dto);
+            if (token != null)
+            {
+                return Task.FromResult<IActionResult>(Ok(new { Token = token }));
+            }
+            return Task.FromResult<IActionResult>(NotFound());
+        }
+
+        // post /auth/reset-password
+        [HttpPost("reset-password")]
+        public Task<IActionResult> ResetPassword([FromBody] ResetPasswordDto dto)
+        {
+            var result =  _service.ResetPasswordAsync(dto);
+            if (result.Result)
+            {
+                return Task.FromResult<IActionResult>(Ok(new { Message = "Password reset successful" }));
+            }
+            return Task.FromResult<IActionResult>(Ok(new { Message = "El Token generado supero los 15 min" }));
+        }
     }
+
 }

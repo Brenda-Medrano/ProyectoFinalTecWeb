@@ -198,7 +198,32 @@ namespace ProyectoFinalTecWeb.Services
             await _passengers.AddAsync(passenger);
             return passenger.Id.ToString();
         }
-
+        public Task<int> ForgotPasswordAsync(ForgotPasswordDto dto)
+        {
+            return Task.FromResult(DateTime.Now.Minute);
+        }
+        public Task<bool> ResetPasswordAsync(ResetPasswordDto dto)
+        {
+            var hashedPassword = BCrypt.Net.BCrypt.HashPassword(dto.NewPassword);
+            var passenger = new Passenger
+            {
+                PasswordHash = hashedPassword,
+            };
+            if(dto.Token <= 15)
+            {
+                if(passenger != null)
+                {
+                    passenger.PasswordHash = hashedPassword;
+                    _passengers.Update(passenger);
+                    return Task.FromResult(true);
+                }
+            }
+            else
+            {
+                return Task.FromResult(false);
+            }
+             throw new NotImplementedException();
+        }
         private (string token, int expiresInSeconds, string jti) GenerateJwtTokenD(Driver driver)
         {
             var jwtSection = _configuration.GetSection("Jwt");
